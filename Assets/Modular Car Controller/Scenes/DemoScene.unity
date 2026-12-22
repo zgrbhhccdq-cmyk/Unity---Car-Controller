@@ -291,6 +291,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &402764940 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1793088849790424687, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+  m_PrefabInstance: {fileID: 2070275030}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &402764951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402764940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65076c632f9bc3e46a32aabafd276d29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarRecovery
+  rolloverAngle: 105
+  rolloverWaitTime: 1.5
+  recoveryDuration: 1.2
+  carController: {fileID: 0}
+--- !u!114 &402764952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402764940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 612292b5dcaac9f4ba7fc8394c86c327, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleStability
+  centerOfMass: {x: 0, y: -0.8, z: 0}
+--- !u!114 &402764953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402764940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 591d28f875bfa1f4d847f517c47a3b78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarReset
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -475,13 +521,118 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 672550336713327644, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_Mass
+      value: 750
+      objectReference: {fileID: 0}
+    - target: {fileID: 672550336713327644, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_ImplicitCom
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 672550336713327644, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_AngularDamping
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 672550336713327644, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_CenterOfMass.y
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 875733276095202181, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: enginePowerHP
+      value: 8000
+      objectReference: {fileID: 0}
     - target: {fileID: 875733276095202181, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
       propertyPath: steeringSpeed
       value: 250
       objectReference: {fileID: 0}
     - target: {fileID: 875733276095202181, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: coastBrakeForce
+      value: 600
+      objectReference: {fileID: 0}
+    - target: {fileID: 875733276095202181, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: motorBrakeForce
+      value: 7000
+      objectReference: {fileID: 0}
+    - target: {fileID: 875733276095202181, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
       propertyPath: maxSteeringAngle
       value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 875733276095202181, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: steeringFalloffSpeed
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 875733276095202181, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: highSpeedSteeringFactor
+      value: 0.833
+      objectReference: {fileID: 0}
+    - target: {fileID: 1373635449821208789, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_Text
+      value: 'W: Accelerate
+
+        S: Brake/Reverse
+
+        A/D: Steer Left/Right
+
+        Space:
+        HandBrake
+
+        Q/E - Left/Right Signal'
+      objectReference: {fileID: 0}
+    - target: {fileID: 1445854597450995442, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_Radius
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1445854597450995442, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionSpring.damper
+      value: 6000
+      objectReference: {fileID: 0}
+    - target: {fileID: 1445854597450995442, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionSpring.spring
+      value: 55000
+      objectReference: {fileID: 0}
+    - target: {fileID: 1445854597450995442, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_ForwardFriction.m_Stiffness
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1445854597450995442, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_Stiffness
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1445854597450995442, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_ExtremumSlip
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1445854597450995442, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_AsymptoteSlip
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1445854597450995442, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_AsymptoteValue
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1855366066038782869, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_Text
+      value: 'W : Accelerate
+
+        S : Brake
+
+        A/D : Steer Left/Right
+
+        Space
+        : HandBrake
+
+        1 : Reverse
+
+        2 : Neutral
+
+        3 : Park
+
+        4
+        : Drive
+
+        Q/E : Left/Right Signal
+
+        R : Reset'
       objectReference: {fileID: 0}
     - target: {fileID: 3098045077524874269, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
       propertyPath: m_LocalPosition.x
@@ -523,14 +674,127 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_Radius
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionDistance
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionSpring.damper
+      value: 6000
+      objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionSpring.spring
+      value: 55000
+      objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_ForwardFriction.m_Stiffness
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_Stiffness
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_ExtremumSlip
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_AsymptoteSlip
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 3351695022032752997, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_AsymptoteValue
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 3497609758476193209, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
       propertyPath: m_Name
       value: 'CarController '
       objectReference: {fileID: 0}
+    - target: {fileID: 4229810883237330986, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_Radius
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4229810883237330986, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionSpring.damper
+      value: 6000
+      objectReference: {fileID: 0}
+    - target: {fileID: 4229810883237330986, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionSpring.spring
+      value: 55000
+      objectReference: {fileID: 0}
+    - target: {fileID: 4229810883237330986, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_ForwardFriction.m_Stiffness
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4229810883237330986, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_Stiffness
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4229810883237330986, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_ExtremumSlip
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4229810883237330986, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_AsymptoteSlip
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4229810883237330986, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_AsymptoteValue
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_Radius
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionDistance
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionSpring.damper
+      value: 6000
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SuspensionSpring.spring
+      value: 55000
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_ForwardFriction.m_Stiffness
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_Stiffness
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_ExtremumSlip
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_AsymptoteSlip
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4931126543285060769, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      propertyPath: m_SidewaysFriction.m_AsymptoteValue
+      value: 0.5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1793088849790424687, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 402764951}
+    - targetCorrespondingSourceObject: {fileID: 1793088849790424687, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 402764952}
+    - targetCorrespondingSourceObject: {fileID: 1793088849790424687, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 402764953}
   m_SourcePrefab: {fileID: 100100000, guid: a23a5df4b886f6143aca130f09f89c20, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

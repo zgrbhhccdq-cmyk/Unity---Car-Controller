@@ -18,8 +18,33 @@ public class CarController : MonoBehaviour
     // Driving tuning
     // ---------------------------------------------------------------------
 
-    [Tooltip("Torque applied to the driven wheels per unit of throttle input.")]
-    [SerializeField] private float motorForce = 100f;
+    [Header("Extreme Performance (gameplay tuning)")]
+    [Tooltip("Nominal engine output. 3000 hp is approximately 2.24 MW; this is a game-physics power cap.")]
+    [SerializeField] private float enginePowerHP = 3000f;
+
+    [Tooltip("Target launch acceleration. 17.36 m/s^2 corresponds to 0-100 km/h in about 1.6 seconds if grip and power are sufficient.")]
+    [SerializeField] private float targetLaunchAcceleration = 17.36f;
+
+    [Tooltip("Maximum launch torque per driven front wheel, in N·m.")]
+    [SerializeField] private float launchTorquePerWheel = 12000f;
+
+    [Tooltip("Maximum forward speed in m/s.")]
+    [SerializeField] private float maxForwardSpeed = 90f;
+
+    [Tooltip("Maximum reverse speed in m/s.")]
+    [SerializeField] private float maxReverseSpeed = 15f;
+
+    [Tooltip("Target braking deceleration in m/s^2. 24.5 is approximately 2.5 g; actual braking depends on tyre grip.")]
+    [SerializeField] private float targetBrakeDeceleration = 24.5f;
+
+    [Tooltip("Brake torque per wheel during motor braking, in N·m.")]
+    [SerializeField] private float motorBrakeForce = 2500f;
+
+    [Tooltip("Brake torque per wheel while coasting, in N·m.")]
+    [SerializeField] private float coastBrakeForce = 500f;
+
+    [Tooltip("Calculate brake torque from Rigidbody mass, wheel radius and target deceleration.")]
+    [SerializeField] private bool useMassBasedBrakes = true;
 
     [Tooltip("Maximum steering angle of the front wheels at low speed, in degrees.")]
     [SerializeField] private float maxSteeringAngle = 30f;
@@ -34,14 +59,6 @@ public class CarController : MonoBehaviour
     [Tooltip("How fast the steering angle rotates toward its target, in degrees per second. Lower values feel heavier/slower; higher values feel snappier. Set very high to disable smoothing.")]
     [SerializeField] private float steeringSpeed = 120f;
 
-    [Tooltip("Brake torque applied to every wheel when the handbrake is held.")]
-    [SerializeField] private float brakeForce = 4000f;
-
-    [Tooltip("Brake torque applied to every wheel when motor braking (reverse key held while moving forward). Usually lower than handbrake force.")]
-    [SerializeField] private float motorBrakeForce = 500f;
-
-    [Tooltip("Brake torque applied to every wheel when no throttle input is held and no other brake is active. Simulates engine braking / rolling resistance so the car decelerates progressively to a stop rather than coasting forever. Set to 0 to disable.")]
-    [SerializeField] private float coastBrakeForce = 400f;
 
     [Tooltip("Below this speed (m/s) the coast brake ramps to its full value, ensuring the car actually reaches 0 instead of crawling indefinitely.")]
     [SerializeField] private float coastBrakeStopSpeed = 1.5f;
@@ -53,11 +70,6 @@ public class CarController : MonoBehaviour
     [Tooltip("Forward speed (m/s) above which the reverse key acts as a motor brake instead of engaging reverse.")]
     [SerializeField] private float motorBrakeSpeedThreshold = 0.1f;
 
-    [Tooltip("Top speed when driving forward, in m/s. Motor torque is cut off above this.")]
-    [SerializeField] private float maxForwardSpeed = 30f;
-
-    [Tooltip("Top speed when driving in reverse, in m/s. Motor torque is cut off above this.")]
-    [SerializeField] private float maxReverseSpeed = 10f;
 
     [Header("Transmission")]
     [Tooltip("If enabled, W/S behavior depends on the current gear (P/R/N/D). 1=R, 2=N, 3=P, 4=D switch gears at runtime.")]
@@ -181,10 +193,10 @@ public class CarController : MonoBehaviour
         if (lights == null) lights = GetComponent<CarLights>();
 
         // Capture the rotation difference between each collider and its mesh.
-        frontLeftWheelOffset  = Quaternion.Inverse(frontLeftWheel.transform.rotation)  * frontLeftWheelTransform.rotation;
+        frontLeftWheelOffset = Quaternion.Inverse(frontLeftWheel.transform.rotation) * frontLeftWheelTransform.rotation;
         frontRightWheelOffset = Quaternion.Inverse(frontRightWheel.transform.rotation) * frontRightWheelTransform.rotation;
-        rearLeftWheelOffset   = Quaternion.Inverse(rearLeftWheel.transform.rotation)   * rearLeftWheelTransform.rotation;
-        rearRightWheelOffset  = Quaternion.Inverse(rearRightWheel.transform.rotation)  * rearRightWheelTransform.rotation;
+        rearLeftWheelOffset = Quaternion.Inverse(rearLeftWheel.transform.rotation) * rearLeftWheelTransform.rotation;
+        rearRightWheelOffset = Quaternion.Inverse(rearRightWheel.transform.rotation) * rearRightWheelTransform.rotation;
     }
 
     private void Update()
@@ -230,7 +242,7 @@ public class CarController : MonoBehaviour
         // Gear switching: 1=R, 2=N, 3=P, 4=D. Edge-triggered so each press is one shift.
         if (useManualGears)
         {
-            if      (Keyboard.current.digit1Key.wasPressedThisFrame) currentGear = GearMode.Reverse;
+            if (Keyboard.current.digit1Key.wasPressedThisFrame) currentGear = GearMode.Reverse;
             else if (Keyboard.current.digit2Key.wasPressedThisFrame) currentGear = GearMode.Neutral;
             else if (Keyboard.current.digit3Key.wasPressedThisFrame) currentGear = GearMode.Park;
             else if (Keyboard.current.digit4Key.wasPressedThisFrame) currentGear = GearMode.Drive;
@@ -282,12 +294,12 @@ public class CarController : MonoBehaviour
             if (forwardKey && !reverseKey)
             {
                 if (forwardSpeed < -motorBrakeSpeedThreshold) isMotorBraking = true;
-                else                                          verticalInput = 1f;
+                else verticalInput = 1f;
             }
             if (reverseKey && !forwardKey)
             {
                 if (forwardSpeed > motorBrakeSpeedThreshold) isMotorBraking = true;
-                else                                         verticalInput = -1f;
+                else verticalInput = -1f;
             }
         }
 
@@ -297,8 +309,8 @@ public class CarController : MonoBehaviour
         bool parkLocked = useManualGears && currentGear == GearMode.Park;
         bool reverseSafetyBrake = useManualGears
                                   && currentGear == GearMode.Reverse
-                                  && forwardSpeed >  motorBrakeSpeedThreshold;
-        bool driveSafetyBrake   = useManualGears
+                                  && forwardSpeed > motorBrakeSpeedThreshold;
+        bool driveSafetyBrake = useManualGears
                                   && currentGear == GearMode.Drive
                                   && forwardSpeed < -motorBrakeSpeedThreshold;
         isBraking = Keyboard.current.spaceKey.isPressed
@@ -331,54 +343,83 @@ public class CarController : MonoBehaviour
     /// </summary>
     public void HandleMotor()
     {
-        // Cut motor torque once the car reaches its top speed in the direction
-        // the player is currently trying to accelerate. Braking is unaffected.
-        float forwardSpeed = rb != null ? Vector3.Dot(rb.linearVelocity, transform.forward) : 0f;
-        float torque = verticalInput * motorForce;
-        if (verticalInput > 0f && forwardSpeed >=  maxForwardSpeed) torque = 0f;
+        float forwardSpeed = rb != null
+            ? Vector3.Dot(rb.linearVelocity, transform.forward)
+            : 0f;
+
+        float wheelRadius = Mathf.Max(
+            0.1f,
+            (frontLeftWheel.radius + frontRightWheel.radius) * 0.5f
+        );
+
+        // 3000 hp -> watts. The launch target controls low-speed force,
+        // while the power limit reduces available torque as speed increases.
+        float enginePowerWatts = enginePowerHP * 745.7f;
+        float targetForce = rb.mass * targetLaunchAcceleration;
+        float launchTorque = targetForce * wheelRadius * 0.5f;
+        launchTorque = Mathf.Min(launchTorque, launchTorquePerWheel);
+
+        float speedForPowerLimit = Mathf.Max(Mathf.Abs(forwardSpeed), 1f);
+        float powerLimitedTorque =
+            enginePowerWatts * wheelRadius / (2f * speedForPowerLimit);
+
+        float availableTorque = Mathf.Min(launchTorque, powerLimitedTorque);
+        float torque = verticalInput * availableTorque;
+
+        if (verticalInput > 0f && forwardSpeed >= maxForwardSpeed) torque = 0f;
         if (verticalInput < 0f && forwardSpeed <= -maxReverseSpeed) torque = 0f;
-        // Don't drive against the brakes — otherwise the motor fights the brake torque.
         if (isBraking || isMotorBraking) torque = 0f;
 
-        // Front-wheel drive.
+        // Original drivetrain layout: front-wheel drive.
         frontLeftWheel.motorTorque = torque;
         frontRightWheel.motorTorque = torque;
+        rearLeftWheel.motorTorque = 0f;
+        rearRightWheel.motorTorque = 0f;
 
-        // Handbrake takes priority over motor brake; coast brake fills in when
-        // neither brake is held and no throttle is requested, so releasing the
-        // throttle decelerates the car progressively to a stop instead of
-        // letting it roll forever.
         bool noThrottle = Mathf.Approximately(verticalInput, 0f);
-        if      (isBraking)              currentBrakeForce = brakeForce;
-        else if (isMotorBraking)         currentBrakeForce = motorBrakeForce;
+
+        if (isBraking)
+        {
+            if (useMassBasedBrakes)
+            {
+                // Distribute the desired total brake torque over all four wheels.
+                float totalBrakeTorque = rb.mass * targetBrakeDeceleration * wheelRadius;
+                float distribution = 2f * frontBrakeBias + 2f;
+                currentBrakeForce = totalBrakeTorque / Mathf.Max(distribution, 0.01f);
+            }
+            else
+            {
+                currentBrakeForce = 12000f;
+            }
+        }
+        else if (isMotorBraking)
+        {
+            currentBrakeForce = motorBrakeForce;
+        }
         else if (noThrottle && coastBrakeForce > 0f)
         {
-            // Boost the coast brake as the car nears a stop so it actually
-            // settles at 0 instead of crawling under tiny rolling resistance.
             float speed = Mathf.Abs(forwardSpeed);
             float boost = coastBrakeStopSpeed > 0f
                 ? Mathf.Lerp(2f, 1f, Mathf.Clamp01(speed / coastBrakeStopSpeed))
                 : 1f;
             currentBrakeForce = coastBrakeForce * boost;
         }
-        else                             currentBrakeForce = 0f;
+        else
+        {
+            currentBrakeForce = 0f;
+        }
+
         ApplyBraking();
     }
 
-    /// <summary>
-    /// Applies brake torque to all four wheels using a front-to-rear brake bias.
-    /// The rear wheels receive the full <see cref="currentBrakeForce"/>; the
-    /// fronts receive a fraction of it (<see cref="frontBrakeBias"/>), so they
-    /// help stop the car while still keeping enough lateral grip to steer.
-    /// </summary>
     public void ApplyBraking()
     {
         float frontBrake = currentBrakeForce * frontBrakeBias;
 
-        frontLeftWheel.brakeTorque  = frontBrake;
+        frontLeftWheel.brakeTorque = frontBrake;
         frontRightWheel.brakeTorque = frontBrake;
-        rearLeftWheel.brakeTorque   = currentBrakeForce;
-        rearRightWheel.brakeTorque  = currentBrakeForce;
+        rearLeftWheel.brakeTorque = currentBrakeForce;
+        rearRightWheel.brakeTorque = currentBrakeForce;
     }
 
     /// <summary>
@@ -415,10 +456,10 @@ public class CarController : MonoBehaviour
     /// <summary>Updates all four wheel-mesh transforms.</summary>
     public void UpdateWheelPoses()
     {
-        UpdateWheelPose(frontLeftWheel,  frontLeftWheelTransform,  frontLeftWheelOffset);
+        UpdateWheelPose(frontLeftWheel, frontLeftWheelTransform, frontLeftWheelOffset);
         UpdateWheelPose(frontRightWheel, frontRightWheelTransform, frontRightWheelOffset);
-        UpdateWheelPose(rearLeftWheel,   rearLeftWheelTransform,   rearLeftWheelOffset);
-        UpdateWheelPose(rearRightWheel,  rearRightWheelTransform,  rearRightWheelOffset);
+        UpdateWheelPose(rearLeftWheel, rearLeftWheelTransform, rearLeftWheelOffset);
+        UpdateWheelPose(rearRightWheel, rearRightWheelTransform, rearRightWheelOffset);
     }
 
     // ---------------------------------------------------------------------
@@ -435,7 +476,7 @@ public class CarController : MonoBehaviour
     {
         if (antiRollForce <= 0f || rb == null) return;
         StabilizeAxle(frontLeftWheel, frontRightWheel);
-        StabilizeAxle(rearLeftWheel,  rearRightWheel);
+        StabilizeAxle(rearLeftWheel, rearRightWheel);
     }
 
     private void StabilizeAxle(WheelCollider left, WheelCollider right)
@@ -456,7 +497,7 @@ public class CarController : MonoBehaviour
         // Push down on the less-compressed side and lift the more-compressed
         // side, scaled by the difference in travel.
         float force = (travelL - travelR) * antiRollForce;
-        if (groundedL) rb.AddForceAtPosition(left.transform.up  * -force, left.transform.position);
-        if (groundedR) rb.AddForceAtPosition(right.transform.up *  force, right.transform.position);
+        if (groundedL) rb.AddForceAtPosition(left.transform.up * -force, left.transform.position);
+        if (groundedR) rb.AddForceAtPosition(right.transform.up * force, right.transform.position);
     }
 }
