@@ -90,7 +90,7 @@ public class CarRecovery : MonoBehaviour
         // 車両制御を一時停止
         if (carController != null)
         {
-            carController.enabled = false;
+            carController.enabled = true;
         }
 
         rb.angularVelocity = Vector3.zero;
@@ -118,7 +118,7 @@ public class CarRecovery : MonoBehaviour
         // 復帰中の余計な回転を抑制
         rb.angularVelocity = Vector3.zero;
 
-        if (t >= 1f)
+        if (t >= 2f)
         {
             FinishRecovery();
         }
