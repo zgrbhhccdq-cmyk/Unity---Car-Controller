@@ -373,8 +373,8 @@ public class CarController : MonoBehaviour
         // Original drivetrain layout: front-wheel drive.
         frontLeftWheel.motorTorque = torque;
         frontRightWheel.motorTorque = torque;
-        rearLeftWheel.motorTorque = 0f;
-        rearRightWheel.motorTorque = 0f;
+        rearLeftWheel.motorTorque = torque;
+        rearRightWheel.motorTorque = torque;
 
         bool noThrottle = Mathf.Approximately(verticalInput, 0f);
 
